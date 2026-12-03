@@ -82,7 +82,7 @@ function feedbackLink(book,route){
 }
 function chrome(route){
   const animal=['adoption','sponsor','donation','impact'], more=['services','about','contact'];
-  const drop=(label,keys)=>'<details class="menu"><summary class="'+(keys.includes(route)?'current':'')+'">'+tr(label)+icon('down')+'</summary><div class="menu-panel">'+keys.map(k=>navLink(k,route)).join('')+'</div></details>';
+  const drop=(label,keys)=>'<details class="menu" name="main-navigation"><summary class="'+(keys.includes(route)?'current':'')+'">'+tr(label)+icon('down')+'</summary><div class="menu-panel">'+keys.map(k=>navLink(k,route)).join('')+'</div></details>';
   const brand='<a class="brand" href="'+href('home')+'"><img src="./assets/logo.png" alt="Convívio Animal Hotel"></a>';
   $('#skip').textContent=t('skip');
   $('#site-header').innerHTML='<div class="utility"><div class="wrap"><span>'+icon('pin')+tr('place')+'</span><span>'+icon('info')+tr('demo')+'</span></div></div><div class="main-nav"><div class="wrap nav-inner">'+brand+
@@ -134,7 +134,9 @@ function availabilityStatus(error){
     (!options.length?notice('noRooms','warning'):'');
 }
 function animalCard(animal){
-  return '<article class="card animal">'+img(animal.image,animal.name)+'<div class="card-body"><div class="card-top"><h3>'+esc(animal.name)+'</h3></div><div class="tags">'+tag(animal.status,animal.status==='available'?'':'warm')+'</div><p class="small">'+tr(animal.species)+' · '+animalAge(animal.age)+' · '+tr(animal.size)+'</p><a class="link-btn" href="'+href('adoption',animal.id)+'">'+tr('viewPet')+'<span class="sr-only"> '+esc(animal.name)+'</span></a></div></article>';
+  return '<article class="card animal">'+img(animal.image,animal.name)+'<div class="card-body"><div class="card-top"><h3>'+esc(animal.name)+'</h3></div><div class="tags">'+tag(animal.status,animal.status==='available'?'':'warm')+'</div><p class="small">'+tr(animal.species)+' · '+animalAge(animal.age)+' · '+tr(animal.size)+'</p>'+
+    (animal.status!=='adopted'?'<p class="animal-temperament">'+copy(animal.personality)+'</p>':'')+
+    '<a class="link-btn" href="'+href('adoption',animal.id)+'">'+tr('viewPet')+'<span class="sr-only"> '+esc(animal.name)+'</span></a></div></article>';
 }
 function activityCard(value,kind){
   const experience=kind==='experiences';
@@ -201,8 +203,10 @@ function petDetail(pet){
   const kv=(key,value)=>'<dt>'+tr(key)+'</dt><dd>'+value+'</dd>';
   const association=item('partners',pet.partner);
   return '<header class="page-head"><div class="wrap">'+eyebrow('animalsTag','paw')+'<h1>'+esc(pet.name)+'</h1><div class="tags">'+tag(pet.status)+'</div></div></header>'+
-   section('<div class="dual equal"><div class="panel">'+img(pet.image,pet.name)+'<h2>'+tr('story')+'</h2><p>'+copy(pet.story)+'</p><div class="actions">'+(pet.status==='available'?button('apply','apply','',pet.id):'')+(pet.status!=='adopted'?action('sponsor','sponsorAction','sage','hand',pet.id):'')+action('adoption','seeAnimals','outline')+'</div></div>'+
-   panel('<h2>'+tr('details')+'</h2><dl class="keyvals">'+kv('species',tr(pet.species))+kv('age',animalAge(pet.age))+kv('sex',tr(pet.sex))+kv('size',tr(pet.size))+kv('personality',copy(pet.personality))+kv('health',copy(pet.health))+kv('vaccinated',tr(pet.vaccinated?'yes':'no'))+kv('neutered',tr(pet.neutered?'yes':'no'))+kv('childrenOk',tr(pet.children?'yes':'no'))+kv('otherOk',tr(pet.other?'yes':'no'))+kv('needs',copy(pet.needs))+kv('partner',esc(association?.name))+kv('status',tr(pet.status))+'</dl>')+'</div>','section-tight');
+   section('<div class="dual equal"><div class="panel pet-profile">'+img(pet.image,pet.name)+'<p class="small muted">'+tr('petStoryDemo')+'</p>'+
+    '<section><h2>'+tr('story')+'</h2><p>'+copy(pet.story)+'</p></section>'+
+    '<section><h2>'+tr('personality')+'</h2><p>'+copy(pet.personality)+'</p></section><div class="actions">'+(pet.status==='available'?button('apply','apply','',pet.id):'')+(pet.status!=='adopted'?action('sponsor','sponsorAction','sage','hand',pet.id):'')+action('adoption','backToAnimals','outline')+'</div></div>'+
+   panel('<h2>'+tr('details')+'</h2><dl class="keyvals">'+kv('species',tr(pet.species))+kv('age',animalAge(pet.age))+kv('sex',tr(pet.sex))+kv('size',tr(pet.size))+kv('health',copy(pet.health))+kv('vaccinated',tr(pet.vaccinated?'yes':'no'))+kv('neutered',tr(pet.neutered?'yes':'no'))+kv('childrenOk',tr(pet.children?'yes':'no'))+kv('otherOk',tr(pet.other?'yes':'no'))+kv('needs',copy(pet.needs))+kv('partner',esc(association?.name))+kv('status',tr(pet.status))+'</dl>')+'</div>','section-tight');
 }
 function amountChoices(amounts,preset,tiers=[]){
   return '<fieldset><legend>'+tr('chooseAmount')+'</legend><div class="amounts">'+[...amounts,'custom'].map((value,index)=>'<label><input type="radio" name="amountChoice" value="'+value+'" '+(value===preset?'checked':'')+'><span>'+ (value==='custom'?tr('custom'):money(value)+(tiers[index]?'<small>'+tr(tiers[index])+'</small>':''))+'</span></label>').join('')+'</div><div class="custom-amount" hidden>'+label('amount',input('amount','','type="number" step=".01" min="1" max="10000" inputmode="decimal"'))+'</div></fieldset>';
@@ -322,7 +326,7 @@ function accountBody(){
   const records=accountData.records;
   if(accountTab==='profile'){
     const profile=accountData.user.profile;
-    return panel('<h3>'+tr('profile')+'</h3>'+form('profile','<div class="form-grid">'+label('name',input('name',user.name,'required minlength="2" maxlength="120"'))+label('email',input('email',user.email,'type="email" readonly'))+label('namePets',input('pets',(profile.pets||[]).join(', '),'maxlength="400"'),'full')+'<fieldset class="full"><legend>'+tr('preferences')+'</legend>'+check('updates','chooseUpdates',profile.updates)+'</fieldset></div>','save')+'<div class="actions">'+button('removeAccount','delete-account','outline')+'</div>');
+    return panel('<h3>'+tr('profile')+'</h3>'+form('profile','<div class="form-grid">'+label('name',input('name',user.name,'required minlength="2" maxlength="120"'))+label('email',input('email',user.email,'type="email" readonly'))+label('namePets',input('pets',(profile.pets||[]).join(', '),'maxlength="400"'),'full')+'<fieldset class="full"><legend>'+tr('preferences')+'</legend>'+check('updates','chooseUpdates',profile.updates)+'</fieldset></div>','save')+'<div class="actions profile-account-actions">'+button('removeAccount','delete-account','outline')+'</div>');
   }
   if(accountTab==='sponsorships'){
     const rows=records.filter(x=>x.kind==='sponsor');
@@ -559,7 +563,11 @@ async function clickAction(event){
   if(thumb){pickRoomPhoto(thumb);return;}
   const anchor=event.target.closest('a[href^="#/"]');
   if(anchor && dialog.open) dialog.close();
-  if(anchor && event.target.closest('nav')) $('.nav-links')?.classList.remove('open');
+  if(anchor?.closest('#primary-menu')){
+    anchor.closest('details.menu')?.removeAttribute('open');
+    $('.nav-links')?.classList.remove('open');
+    $('.nav-toggle')?.setAttribute('aria-expanded','false');
+  }
   const target=event.target.closest('[data-action]');
   if(!target){
     if(!event.target.closest('details.menu')) document.querySelectorAll('details.menu[open]').forEach(x=>x.open=false);

@@ -79,13 +79,14 @@ function simulate(SQL,storage,endpoint,payload,token){
       let sqlite;
       try {
         sqlite=new SQL.Database(stored.result);
-        const request=createHotelApi(connection(sqlite),credentials,attempts);
+        const db=connection(sqlite);
+        const request=createHotelApi(db,credentials,attempts);
         value=request(endpoint,payload,{
           token,
           setToken:next=>{session=next||'';},
           clientKey:'browser'
         });
-        if(!stored.result || (payload!==undefined && endpoint!=='quote')) store.put(sqlite.export(),'sqlite');
+        if(db.prepare('SELECT total_changes() AS changes').get().changes>0) store.put(sqlite.export(),'sqlite');
       } catch(error) {
         failure=error;
         transaction.abort();

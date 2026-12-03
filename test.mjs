@@ -4,6 +4,10 @@ import { spawn } from 'node:child_process';
 import { once } from 'node:events';
 import { readFile } from 'node:fs/promises';
 import pt from './public/pt.js';
+import { DatabaseSync } from 'node:sqlite';
+import { randomUUID } from 'node:crypto';
+import { createHotelApi } from './hotel.mjs';
+import { pets, previousPetProfiles } from './public/catalog.js';
 
 let runtime;
 let base;
@@ -35,8 +39,12 @@ test('O catálogo contém os dados de demonstração e os oito idiomas', async (
   assert.equal(result.data.pets.length,12);
   assert.equal(result.data.campaigns.length,3);
   for (const locale of ['en','es','fr','it','pl','zh-CN','ko']) {
-    const {ui} = JSON.parse(await readFile(new URL('./public/lang-'+locale+'.json',import.meta.url),'utf8'));
+    const {ui,copy} = JSON.parse(await readFile(new URL('./public/lang-'+locale+'.json',import.meta.url),'utf8'));
     for (const [key] of Object.entries(pt)) assert.ok(ui[key],locale+' '+key);
+    for (const pet of pets.filter(item=>item.status!=='adopted')) {
+      assert.ok(copy[pet.story],locale+' '+pet.id+' história');
+      assert.ok(copy[pet.personality],locale+' '+pet.id+' personalidade');
+    }
   }
 });
 
@@ -136,4 +144,33 @@ test('Os dois livros aceitam registos distintos e a gestão protege as mensagens
   assert.equal((await api('admin',{kind:'complaint',key:complaint.data.id,status:'review'},administrator.cookie)).status,200);
   const updated=await api('admin',undefined,administrator.cookie);
   assert.equal(updated.data.groups.complaint.find(row=>row.id===complaint.data.id).status,'review');
+});
+
+test('A atualização das fichas troca os textos iniciais e preserva as edições da gestão',()=>{
+  const db=new DatabaseSync(':memory:');
+  const services={uuid:randomUUID,hash:()=> 'hash-de-teste'};
+  const session={token:null};
+  try {
+    const request=createHotelApi(db,services);
+    const original=request('catalog',undefined,session).pets;
+    const stories=original.filter(pet=>pet.status!=='adopted');
+    assert.equal(stories.length,10);
+    assert.ok(stories.every(pet=>pet.story.length>180 && pet.personality.length>100));
+    assert.equal(new Set(stories.map(pet=>pet.story)).size,10);
+
+    db.exec("DELETE FROM settings WHERE key='pet-profiles-v2'");
+    const update=db.prepare("UPDATE catalog SET body=? WHERE kind='pets' AND id=?");
+    const bento=original.find(pet=>pet.id==='bento');
+    update.run(JSON.stringify({...bento,...previousPetProfiles.bento,personality:'Descrição revista pela gestão.',status:'process'}),'bento');
+    const luna=original.find(pet=>pet.id==='luna');
+    update.run(JSON.stringify({...luna,...previousPetProfiles.luna}),'luna');
+
+    const upgraded=createHotelApi(db,services)('catalog',undefined,session).pets;
+    assert.equal(upgraded.find(pet=>pet.id==='bento').story,bento.story);
+    assert.equal(upgraded.find(pet=>pet.id==='bento').personality,'Descrição revista pela gestão.');
+    assert.equal(upgraded.find(pet=>pet.id==='bento').status,'process');
+    assert.equal(upgraded.find(pet=>pet.id==='luna').story,luna.story);
+    assert.equal(upgraded.find(pet=>pet.id==='luna').personality,luna.personality);
+    assert.ok(db.prepare("SELECT 1 FROM settings WHERE key='pet-profiles-v2'").get());
+  } finally { db.close(); }
 });

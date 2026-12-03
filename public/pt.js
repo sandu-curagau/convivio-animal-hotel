@@ -1,4 +1,6 @@
 export default {
+  backToAnimals:"Voltar à lista de animais",
+  petStoryDemo:"História e perfil fictícios desta demonstração.",
   complaintsBook:"Livro de Reclamações do Hotel", complaintsIntro:"Escreva a sua reclamação e guarde a referência para a poder identificar.", complimentsIntro:"Partilhe o que correu bem ou reconheça quem fez a diferença na sua visita.", complaints:"Reclamações", compliments:"Elogios", complaintMessage:"Reclamação", complimentMessage:"Elogio", feedbackSubject:"Assunto", sendComplaint:"Registar reclamação", sendCompliment:"Registar elogio", complaintDone:"Reclamação registada", complimentDone:"Elogio registado", feedbackDemo:"Use dados fictícios. A mensagem fica registada na área de gestão desta demonstração.", feedbackBrowserDemo:"Use dados fictícios. Nesta demonstração a mensagem fica guardada neste navegador.", officialComplaintsBook:"Livro de Reclamações Eletrónico", officialComplaintsIntro:"Para apresentar uma reclamação pelo canal oficial português, utilize o portal do Livro de Reclamações.", officialComplaintsLink:"Abrir o portal oficial",
   guestFeedback:"Reclamações e elogios", complimentsBook:"Livro de Elogios", opensInNewTab:"abre num novo separador",
   oneRoomPet:"animal",

@@ -53,7 +53,28 @@ export function createHotelApi(db,{uuid,hash,match,digest,randomHex},attempts=ne
       record('expense',null,'completed',{name:'Alimentação',amount:280},'pat');
       record('expense',null,'completed',{name:'Cuidados veterinários',amount:420},'mon');
       record('hotel-support',null,'completed',{name:'Apoio a acolhimento',amount:400},'big');
-      db.exec("INSERT INTO settings VALUES ('seed-v1'); COMMIT");
+      db.exec("INSERT INTO settings VALUES ('seed-v1'), ('pet-profiles-v2'); COMMIT");
+    } catch (error) { db.exec('ROLLBACK'); throw error; }
+  }
+
+  const profileUpgrade=db.prepare("SELECT 1 FROM settings WHERE key='pet-profiles-v2'");
+  if(!profileUpgrade.get()){
+    db.exec('BEGIN IMMEDIATE');
+    try {
+      if(!profileUpgrade.get()){
+        for(const pet of seed.pets){
+          const previous=seed.previousPetProfiles[pet.id];
+          if(!previous) continue;
+          const saved=item('pets',pet.id);
+          if(!saved) continue;
+          const changes=Object.fromEntries(Object.keys(previous)
+            .filter(field=>saved[field]===previous[field])
+            .map(field=>[field,pet[field]]));
+          if(Object.keys(changes).length) saveItem('pets',{...saved,...changes});
+        }
+        db.exec("INSERT INTO settings VALUES ('pet-profiles-v2')");
+      }
+      db.exec('COMMIT');
     } catch (error) { db.exec('ROLLBACK'); throw error; }
   }
 

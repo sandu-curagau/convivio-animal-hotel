@@ -338,7 +338,9 @@
     "feedbackBrowserDemo": "请使用虚构资料。此演示版会将留言保存在当前浏览器中。",
     "officialComplaintsBook": "官方电子投诉簿",
     "officialComplaintsIntro": "如需通过葡萄牙官方渠道投诉，请使用电子投诉簿平台。",
-    "officialComplaintsLink": "打开官方平台"
+    "officialComplaintsLink": "打开官方平台",
+    "petStoryDemo": "此故事与档案仅为演示而虚构。",
+    "backToAnimals": "返回动物列表"
   },
   "copy": {
     "Quarto Oliveira": "奥利维拉厅",
@@ -460,6 +462,26 @@
     "Turismo responsável": "负责任的旅游",
     "Promover visitas em pequenos grupos e apoiar o comércio local.": "促进小团体访问并支持当地企业。",
     "Bem-estar animal": "动物福利",
-    "Adaptar as atividades à saúde, ao descanso e ao ritmo de cada animal.": "根据每只动物的健康、休息和节奏调整活动。"
+    "Adaptar as atividades à saúde, ao descanso e ao ritmo de cada animal.": "根据每只动物的健康、休息和节奏调整活动。",
+    "Um trabalhador de um olival deu com o Bento enroscado junto a um muro de pedra, à saída de um caminho perto de Monsaraz. Deixou-lhe água e chamou a associação. Nos primeiros dias de acolhimento, o Bento ficava a observar do fundo do pátio. Um dia apareceu à porta com um brinquedo na boca e esperou que alguém o convidasse a brincar.": "蒙萨拉兹附近的一名橄榄园工人发现本托蜷缩在石墙边，给他留了水，还联系了救助协会。寄养的头几天，本托总在院子深处观察。一天，他叼着玩具走到门口，等着有人陪他玩。",
+    "O Bento é meigo e brincalhão. Gosta de passeios sem pressa e, quando quer companhia, traz o seu brinquedo e pousa-o aos pés de quem conhece. Depois da brincadeira, é capaz de passar a tarde inteira deitado por perto.": "本托温柔又爱玩。他喜欢慢慢散步，想有人陪时，就把玩具放在熟悉的人脚边。玩累了，他可以整个下午都安静地躺在旁边。",
+    "A Luna foi encontrada ainda nova no pátio de um armazém, debaixo de umas paletes onde se abrigava à noite. Uma voluntária começou a passar por lá todos os dias até conseguir levá-la para uma casa de acolhimento. O primeiro sítio onde a Luna se atreveu a dormir fora do esconderijo foi uma cadeira onde batia o sol.": "露娜还很小的时候，被发现在仓库院子里的托盘下过夜。一名志愿者每天去看她，直到能把她带到寄养家庭。露娜第一次敢离开藏身处睡觉，是在一把晒得到太阳的椅子上。",
+    "A Luna é curiosa e tranquila. Primeiro observa de longe, depois aproxima-se para cheirar a mão que lhe estendem. Quando se sente em casa, gosta de brincar com uma fita e de se esticar ao sol depois da brincadeira.": "露娜好奇又安静。她会先远远观察，再凑近闻闻伸过来的手。等到熟悉环境，她就喜欢玩丝带，玩完再去晒太阳。",
+    "Durante meses, vizinhos viram o Nero junto a um celeiro devoluto. Um voluntário começou a ir lá à mesma hora e a sentar-se a alguma distância. Ao fim de várias visitas, o Nero aproximou-se por iniciativa própria e pôde ser acolhido. Em casa de acolhimento, aprendeu que o som da trela podia anunciar um passeio tranquilo.": "好几个月里，邻居们一直在一座废弃谷仓旁看到尼禄。一名志愿者每天差不多同一时间来，坐在离他稍远的地方。几次过后，尼禄主动靠近，终于被接去寄养。在那里，他慢慢知道牵引绳的声响有时意味着一次安静的散步。",
+    "O Nero é reservado com desconhecidos e meigo com quem já conhece. Gosta de companhia calma e de saber o que esperar do dia. Quando ganha confiança, encosta-se de mansinho à perna da sua pessoa e fica ali a fazer companhia.": "尼禄对陌生人比较谨慎，对熟悉的人很温柔。他喜欢安静的陪伴和可预期的日常。信任一个人后，他会轻轻靠在对方腿边，安安静静地待着。",
+    "Encontraram a Pipa à beira de uma estrada rural, abrigada junto a um muro baixo. Uma automobilista parou e pediu ajuda à associação. No acolhimento, a Pipa descobriu os jogos de farejar. Assim que aprendeu a procurar brinquedos escondidos no pátio, passou a esperar pelo jogo junto à porta.": "皮帕被发现在乡间公路旁，靠着一堵矮墙避风。一名司机停车联系了救助协会。在寄养家庭，皮帕爱上了嗅闻游戏。学会在院子里找藏起来的玩具后，她总会在门口等着开玩。",
+    "A Pipa é uma cadela pequena, meiga e cheia de energia. Gosta de descobrir cheiros novos e de aprender jogos curtos. Quando fica cansada, acomoda-se ao lado de quem brincou com ela.": "皮帕个头小，亲人又有活力。她喜欢探索新的气味，也愿意学简短的游戏。玩累了，她会挨着刚才陪她玩的人休息。",
+    "O Mimo vivia numa colónia junto a uns quintais. Uma voluntária reparou que ele esperava que os outros gatos comessem antes de se aproximar. Levou-o para uma casa de acolhimento, onde ele começou por observar tudo debaixo de uma cadeira. Hoje, a sua almofada junto à janela é o primeiro sítio onde o procuram.": "米莫原本生活在几处庭院附近的猫群里。一名志愿者发现，他总等其他猫吃完才靠近。到了寄养家庭，起初他只敢从椅子底下观察。现在大家一找他，最先看的就是窗边的坐垫。",
+    "O Mimo é dócil e observador. Aproxima-se ao seu ritmo e gosta de companhia sossegada, sem ter de passar o tempo todo ao colo. É daqueles gatos que acabam por se instalar na divisão onde estão as pessoas de quem gostam.": "米莫温顺，也很爱观察。他会按自己的节奏靠近，不一定时时要人抱，只喜欢安静地陪着熟悉的人，常常跟到他们所在的房间休息。",
+    "A Neve foi encontrada num caminho de terra, onde uma pessoa reparou que ela tinha dificuldade em apoiar uma pata. A associação acolheu-a e uma família voluntária recebeu-a durante a recuperação. No início, os passeios acabavam junto ao portão. Hoje a Neve reconhece o seu percurso curto e espera, tranquila, pela próxima saída.": "有人在一条土路上发现内韦，看到她有一只爪子不太敢着地。救助协会接回了她，恢复期间由志愿者家庭照顾。起初，她每次只走到大门口。现在她已经熟悉那条短短的路线，会安静地等下一次出门。",
+    "A Neve é meiga e paciente. Gosta de estar perto das pessoas e é capaz de se deitar ao lado de quem lê ou trabalha. Prefere passeios curtos e frequentes e aprecia as festas quando já se sente à vontade.": "内韦温柔而有耐心。她喜欢躺在看书或工作的人身旁，偏好轻松、频繁的短距离散步。觉得自在时，她也很喜欢有人轻轻抚摸。",
+    "O Simão e o irmão foram encontrados junto a um barracão desocupado. Chegaram juntos ao abrigo e, pouco depois, os voluntários já reconheciam o Simão por ser o primeiro a levantar-se quando alguém pegava numa trela. Tem aprendido a esperar pelo sinal antes de sair pelo portão, por mais contente que esteja.": "西芒和兄弟在一座闲置棚屋旁被发现，一起进了收容所。志愿者很快记住了西芒，因为只要有人拿起牵引绳，他总是第一个站起来。即使再兴奋，他现在也在练习等到指令再出门。",
+    "O Simão é sociável, afetuoso e cheio de vontade de brincar. Adora passear e procurar uma bola na relva. Dá-se bem com rotinas em que há tempo para correr, aprender e descansar ao lado de alguém.": "西芒合群、亲人，很爱玩。他喜欢散步，也喜欢去草地上找球。只要每天有时间奔跑、学习和在人身边休息，他就很自在。",
+    "A Avelã aparecia ao anoitecer num quintal, sempre junto ao mesmo muro. Uma voluntária começou a deixar-lhe comida num lugar sossegado e esperava sem se aproximar. A confiança cresceu devagar. Já em casa de acolhimento, a Avelã escolheu uma cadeira para dormir e, mais tarde, começou a subir ao colo ao fim do dia.": "阿韦朗常在傍晚出现在同一面院墙边。一名志愿者把食物放在安静的地方，留出距离等她自己过来。信任慢慢建立起来。到了寄养家庭，阿韦朗先选了一把椅子睡觉，后来到了傍晚，会主动跳到人膝上。",
+    "A Avelã é independente e muito afetuosa quando toma a iniciativa. Gosta de observar pela janela e de se aproximar ao fim do dia, quando a casa está calma. Prefere que lhe deem tempo para escolher quando quer companhia.": "阿韦朗很独立，由她主动靠近时又很亲人。她爱在窗边观察，也喜欢等家里安静下来再靠近人。给她一点时间，她会自己决定什么时候想有人陪。",
+    "Quando a Bruma perdeu a casa onde vivia, chegou ao acolhimento com a sua manta. Essa manta ficou durante dias no canto mais sossegado da divisão. Aos poucos, a Bruma começou a deixá-la para ir dormir na cadeira junto à janela quando o sol entrava na sala.": "布鲁玛失去原来的家后，带着自己的毯子来到寄养家庭。头几天，毯子一直放在房间最安静的角落。后来，每当太阳照进客厅，布鲁玛就慢慢开始离开毯子，去窗边的椅子上睡午觉。",
+    "A Bruma é serena e gentil, com gostos bem definidos. Procura os recantos com luz, aprecia uma escovagem curta e gosta de companhia sossegada. Fica mais à vontade num lar calmo onde possa ter os seus próprios espaços.": "布鲁玛安静温柔，也有自己的偏好。她喜欢有阳光的角落、短时间的梳毛和安静的陪伴。在平静、能保留个人空间的家里，她会更自在。",
+    "Encontraram o Caju abrigado junto ao telheiro de uma quinta, a repousar longe do calor. A associação acompanhou-o durante meses de recuperação. Os primeiros passeios eram só uns passos até ao pátio. Agora faz pequenas voltas com os voluntários e gosta de acabar o dia naquele mesmo pátio, sentado à sombra.": "卡茹被发现在一座农场的棚子下避暑休息。救助协会陪他度过几个月的恢复期。头几次散步，他只走几步到院子里。现在他会跟着志愿者短短地走一圈，一天结束时常回到那个院子的树荫下。",
+    "O Caju é meigo, tranquilo e sociável. Gosta de fazer companhia, de passear devagar e de parar para cheirar pelo caminho. Ao fim do dia, aprecia um sítio fresco onde se possa deitar perto de alguém.": "卡茹温顺、平静，也喜欢和人待在一起。他喜欢慢慢散步，走着走着停下来闻一闻。傍晚，他最喜欢找一个凉快的地方，在人旁边躺一会儿。"
   }
 }
