@@ -152,12 +152,12 @@ export function createHotelApi(db,{uuid,hash,match,digest,randomHex},attempts=ne
   }
   const mustUser = user => assert(user,'signInFirst',401);
   const allowed = {
-    admin:['rooms','booking','users','services','experiences','pets','adoption','sponsor','donation','goods','campaigns','partners','request','contact','expense','hotel-support'],
-    staff:['rooms','booking','services','experiences','request','contact'],
+    admin:['rooms','booking','users','services','experiences','pets','adoption','sponsor','donation','goods','campaigns','partners','request','contact','complaint','compliment','expense','hotel-support'],
+    staff:['rooms','booking','services','experiences','request','contact','complaint','compliment'],
     partner:['pets','adoption','sponsor','donation','goods','campaigns']
   };
   const catalogKinds=['rooms','services','experiences','pets','campaigns','partners'];
-  const statusOptions={booking:['confirmed','completed','cancelled'],adoption:['pending','review','approved','declined'],sponsor:['active','cancelled'],donation:['simulated','cancelled'],goods:['pending','completed','cancelled'],request:['pending','confirmed','completed','cancelled'],contact:['pending','completed']};
+  const statusOptions={booking:['confirmed','completed','cancelled'],adoption:['pending','review','approved','declined'],sponsor:['active','cancelled'],donation:['simulated','cancelled'],goods:['pending','completed','cancelled'],request:['pending','confirmed','completed','cancelled'],contact:['pending','completed'],complaint:['pending','review','completed'],compliment:['pending','completed']};
   function backoffice(user) {
     const tabs=allowed[user?.role];
     assert(tabs,'forbidden',403);
@@ -352,6 +352,12 @@ export function createHotelApi(db,{uuid,hash,match,digest,randomHex},attempts=ne
       const amount=money(b.amount), destination=selected?.destination||b.destination;
       const partner=selected?.partner || ({food:'pat',shelter:'big',vaccines:'big'}[destination]||'mon');
       return {id:record(p,owner,'simulated',{...contact,amount,destination,anonymous:b.anonymous===true,campaign:selected?.id||null,frequency:b.frequency,payment:payment.simulate(amount)},partner).id};
+    }
+    if (p==='complaint' || p==='compliment') {
+      const contact=note(b,user,true);
+      const subject=text(b.subject,120);
+      assert(subject.length>=3);
+      return {id:record(p,owner,'pending',{...contact,subject}).id};
     }
     if (p==='goods' || p==='request' || p==='contact') {
       const contact=note(b,user,p!=='request');

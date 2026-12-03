@@ -109,3 +109,31 @@ test('Uma reserva mantém o número selecionado e não é transferida para outro
   assert.equal(after.data.options.some(option=>option.room==='109'),false);
   assert.ok(after.data.options.some(option=>option.room==='106'));
 });
+
+test('Os dois livros aceitam registos distintos e a gestão protege as mensagens',async()=>{
+  const entry={name:'Cliente de teste',email:'teste@convivio.example',subject:'Atendimento',message:'Mensagem de demonstração para a equipa.',consent:true};
+  assert.equal((await api('complaint',{...entry,subject:'  '})).status,400);
+  assert.equal((await api('compliment',{...entry,consent:false})).status,400);
+  assert.equal((await api('complaint',{...entry,message:'curta'})).status,400);
+  const complaint=await api('complaint',entry);
+  const compliment=await api('compliment',{...entry,subject:'Agradecimento'});
+  assert.equal(complaint.status,200);
+  assert.equal(compliment.status,200);
+  assert.notEqual(complaint.data.id,compliment.data.id);
+  assert.equal((await api('complaint')).status,404);
+  assert.equal((await api('admin')).status,403);
+  const partner=await api('login',{email:'associacao@convivio.example',password:'Demo2027!'});
+  const partnerArea=await api('admin',undefined,partner.cookie);
+  assert.equal(partnerArea.data.groups.complaint,undefined);
+  assert.equal(partnerArea.data.groups.compliment,undefined);
+  assert.equal((await api('admin',{kind:'complaint',key:complaint.data.id,status:'completed'},partner.cookie)).status,403);
+  const administrator=await api('login',{email:'gestao@convivio.example',password:'Demo2027!'});
+  const adminArea=await api('admin',undefined,administrator.cookie);
+  const saved=adminArea.data.groups.complaint.find(row=>row.id===complaint.data.id);
+  assert.equal(saved.message,entry.message);
+  assert.equal(saved.status,'pending');
+  assert.equal(adminArea.data.groups.compliment.find(row=>row.id===compliment.data.id).subject,'Agradecimento');
+  assert.equal((await api('admin',{kind:'complaint',key:complaint.data.id,status:'review'},administrator.cookie)).status,200);
+  const updated=await api('admin',undefined,administrator.cookie);
+  assert.equal(updated.data.groups.complaint.find(row=>row.id===complaint.data.id).status,'review');
+});

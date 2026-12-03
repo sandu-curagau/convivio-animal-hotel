@@ -4,9 +4,14 @@ import { icons } from './icons.js';
 import { api, browserDemo } from './transport.js';
 
 const languages={'pt-PT':['PT','Português (Portugal)'],en:['EN','English'],it:['IT','Italiano'],fr:['FR','Français'],'zh-CN':['中文','简体中文'],ko:['KO','한국어'],pl:['PL','Polski'],es:['ES','Español']};
-const pathNames={home:'inicio',hotel:'hotel',rooms:'quartos',services:'servicos',experiences:'experiencias',adoption:'adocao',sponsor:'apadrinhamento',donation:'donativos',impact:'impacto',about:'sobre',contact:'contactos',account:'conta',admin:'gestao',privacy:'privacidade',cookies:'cookies',terms:'termos'};
+const pathNames={home:'inicio',hotel:'hotel',rooms:'quartos',services:'servicos',experiences:'experiencias',adoption:'adocao',sponsor:'apadrinhamento',donation:'donativos',impact:'impacto',about:'sobre',contact:'contactos',complaint:'reclamacoes',compliment:'elogios',account:'conta',admin:'gestao',privacy:'privacidade',cookies:'cookies',terms:'termos'};
 const routeByPath=Object.fromEntries(Object.entries(pathNames).map(([k,v])=>[v,k]));
-const catalogKeys={booking:'reservations',users:'users',pets:'adoption',adoption:'applications',sponsor:'sponsorships',donation:'donation',goods:'goods',request:'requests',expense:'fundedExpenses','hotel-support':'hotelContribution'};
+const officialComplaintsUrl='https://www.livroreclamacoes.pt/Inicio/';
+const feedbackBooks=[
+  {route:'complaint',label:'complaintsBook',description:'complaintsIntro',cta:'sendComplaint',message:'complaintMessage',glyph:'bookOpen'},
+  {route:'compliment',label:'complimentsBook',description:'complimentsIntro',cta:'sendCompliment',message:'complimentMessage',glyph:'heart'}
+];
+const catalogKeys={booking:'reservations',users:'users',pets:'adoption',adoption:'applications',sponsor:'sponsorships',donation:'donation',goods:'goods',request:'requests',complaint:'complaints',compliment:'compliments',expense:'fundedExpenses','hotel-support':'hotelContribution'};
 const esc = value => String(value??'').replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
 const $=(selector,parent=document)=>parent.querySelector(selector);
 const readPreference=()=>{try{return localStorage.getItem('hotel-language')}catch{return null}};
@@ -71,6 +76,10 @@ async function setLanguage(next){
   try{localStorage.setItem('hotel-language',lang);}catch{}
 }
 const navLink=(key,route)=>'<a href="'+href(key)+'"'+(route===key?' aria-current="page"':'')+'>'+tr(key==='rooms'?'roomsNav':key)+'</a>';
+function feedbackLink(book,route){
+  return '<a class="feedback-link" href="'+href(book.route)+'"'+(route===book.route?' aria-current="page"':'')+'>'+
+    icon(book.glyph)+'<span>'+tr(book.label)+'</span></a>';
+}
 function chrome(route){
   const animal=['adoption','sponsor','donation','impact'], more=['services','about','contact'];
   const drop=(label,keys)=>'<details class="menu"><summary class="'+(keys.includes(route)?'current':'')+'">'+tr(label)+icon('down')+'</summary><div class="menu-panel">'+keys.map(k=>navLink(k,route)).join('')+'</div></details>';
@@ -82,7 +91,7 @@ function chrome(route){
     '<a class="nav-account" href="'+href('account')+'" aria-label="'+tr('account')+'">'+icon('user')+'<span class="account-text">'+tr('account')+'</span></a>'+
     action('rooms','book','gold desktop-book')+'<button type="button" class="nav-toggle" aria-controls="primary-menu" aria-expanded="false" aria-label="'+tr('menu')+'" data-action="menu">'+icon('menu')+'</button></div></div></div>';
   $('#site-footer').className='site-footer';
-  $('#site-footer').innerHTML='<div class="wrap"><div class="footer-grid"><div>'+brand+'<p>'+tr('place')+' · '+tr('country')+'</p><p>'+tr('hero1')+' '+tr('hero2')+'</p></div><div><h3>'+tr('hotel')+'</h3>'+['hotel','rooms','services','experiences','contact'].map(k=>navLink(k,route)).join('')+'</div><div><h3>'+tr('support')+'</h3>'+animal.map(k=>navLink(k,route)).join('')+'<br>'+['account','admin'].map(k=>navLink(k,route)).join('')+'</div></div><div class="footer-bottom"><span>© '+new Date().getFullYear()+' Convívio Animal Hotel · '+tr('demo')+'</span><div>'+['privacy','cookies','terms'].map(k=>navLink(k,route)).join('')+'</div></div></div>';
+  $('#site-footer').innerHTML='<div class="wrap"><div class="footer-grid"><div>'+brand+'<p>'+tr('place')+' · '+tr('country')+'</p><p>'+tr('hero1')+' '+tr('hero2')+'</p></div><div><h3>'+tr('hotel')+'</h3>'+['hotel','rooms','services','experiences','contact'].map(k=>navLink(k,route)).join('')+'</div><div><h3>'+tr('support')+'</h3>'+animal.map(k=>navLink(k,route)).join('')+'<br>'+['account','admin'].map(k=>navLink(k,route)).join('')+'</div></div><nav class="footer-books" aria-label="'+tr('guestFeedback')+'">'+feedbackBooks.map(book=>feedbackLink(book,route)).join('')+'</nav><div class="footer-bottom"><span>© '+new Date().getFullYear()+' Convívio Animal Hotel · '+tr('demo')+'</span><div>'+['privacy','cookies','terms'].map(k=>navLink(k,route)).join('')+'</div></div></div>';
 }
 function roomPhoto(room){
   const name=dict.copy[room.name]||room.name;
@@ -234,8 +243,24 @@ function table(headers,rows){
   return '<table><thead><tr>'+headers.map(x=>'<th scope="col">'+x+'</th>').join('')+'</tr></thead><tbody>'+rows.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
 }
 function contact(){
+  const bookCards=feedbackBooks.map(book=>panel('<h3>'+feedbackLink(book)+'</h3><p>'+tr(book.description)+'</p>','feedback-card')).join('');
   return pageHead('contact','contactIntro','village','contactTitle')+section('<div class="dual equal">'+panel('<h2>'+tr('contactTitle')+'</h2><p>'+icon('pin')+' '+tr('place')+', '+tr('country')+'</p>'+notice('demoNotice'))+
-    panel(form('contact','<div class="form-grid">'+contactFields('message')+consent()+'</div>','send'))+'</div>','section-tight');
+    panel(form('contact','<div class="form-grid">'+contactFields('message')+consent()+'</div>','send'))+'</div>','section-tight')+
+    section(sectionHead('','guestFeedback')+'<div class="dual equal">'+bookCards+'</div>','surface section-tight');
+}
+function feedbackPage(kind){
+  const book=feedbackBooks.find(entry=>entry.route===kind);
+  const fields='<div class="form-grid">'+contactFields()+
+    label('feedbackSubject',input('subject','','required minlength="3" maxlength="120"'),'full')+
+    label(book.message,area('message','','required minlength="10" maxlength="2000"'),'full')+consent()+'</div>';
+  const content=panel('<h2>'+tr(book.message)+'</h2>'+
+    notice(browserDemo?'feedbackBrowserDemo':'feedbackDemo')+
+    form(kind,fields,book.cta,'gold'),'feedback-form');
+  const official=kind==='complaint'?panel('<h3>'+tr('officialComplaintsBook')+'</h3><p>'+tr('officialComplaintsIntro')+'</p>'+
+    '<a class="btn outline" href="'+officialComplaintsUrl+'" target="_blank" rel="noopener noreferrer external">'+
+    tr('officialComplaintsLink')+'<span class="sr-only"> ('+tr('opensInNewTab')+')</span></a>'):'';
+  return pageHead(kind,book.description,'',book.label)+
+    section('<div class="'+(official?'dual feedback-layout':'feedback-single')+'">'+content+official+'</div>','section-tight');
 }
 function showRoomGallery(room){
   const photos=[[room.image,'roomMainView'],...room.photos];
@@ -360,7 +385,9 @@ function adminFields(kind,row){
   if(kind==='partners') return name()+long('description');
   if(kind==='expense'||kind==='hotel-support') return name()+price('amount','amount',.01)+partner();
   return '<div class="full"><p><strong>'+esc(titleForRecord(row))+'</strong> · '+shortId(row.id)+'</p>'+
-    (row.email?'<p>'+esc(row.email)+'</p>':'')+(row.message?'<p>'+esc(row.message)+'</p>':'')+
+    (row.email?'<p>'+esc(row.email)+'</p>':'')+
+    (row.subject?'<p><strong>'+tr('feedbackSubject')+'</strong> '+esc(row.subject)+'</p>':'')+
+    (row.message?'<p class="feedback-message">'+esc(row.message)+'</p>':'')+
     (row.checkin?'<p>'+formatDate(row.checkin)+' · '+formatDate(row.checkout)+' · '+tr('room')+' '+esc(row.room)+'</p>':'')+
     (row.date?'<p>'+formatDate(row.date)+'</p>':'')+'</div>'+label('status',select('status',options(adminData.statusOptions[kind]||[]),row.status,'required'));
 }
@@ -383,7 +410,8 @@ async function render(focus=false){
   current=route;
   if(dialog.open && focus) dialog.close();
   chrome(route);
-  document.title=(route==='home'?'Convívio Animal Hotel · Monsaraz, Alentejo':t(route)+' · Convívio Animal Hotel');
+  const title=feedbackBooks.find(book=>book.route===route)?.label||route;
+  document.title=(route==='home'?'Convívio Animal Hotel · Monsaraz, Alentejo':t(title)+' · Convívio Animal Hotel');
   try{
     if(!data) data=await api('catalog');
     if(route==='account' && user) accountData=await api('account');
@@ -391,7 +419,7 @@ async function render(focus=false){
     if(token!==epoch) return;
     if(route==='sponsor' && detail) sponsorPet=detail;
     const views={home,hotel,rooms:booking,services:()=>activityPage('services'),experiences:()=>activityPage('experiences'),
-      adoption:()=>detail?petDetail(item('pets',detail)):adoption(),sponsor,donation,impact,about,contact,account,admin:adminArea,
+      adoption:()=>detail?petDetail(item('pets',detail)):adoption(),sponsor,donation,impact,about,contact,complaint:()=>feedbackPage('complaint'),compliment:()=>feedbackPage('compliment'),account,admin:adminArea,
       privacy:()=>legal('privacy'),cookies:()=>legal('cookies'),terms:()=>legal('terms')};
     main.innerHTML=views[route]();
     if(route==='rooms' && draft.checkin && draft.checkout) await updateQuote();
@@ -469,7 +497,7 @@ function sponsorDialog(id,move){
   openDialog(move?'moveSponsor':'stopSponsor',form('sponsor-action',hidden('id',id)+(move?label('choosePet',select('pet',choices,'','required')):notice('confirmCancel','warning')),move?'moveSponsor':'stopSponsor',move?'sage':''));
 }
 const demoEmails=['visitante','gestao','equipa','associacao'].map(x=>x+'@convivio.example');
-const doneLabels={booking:'bookingDone',adoption:'adoptionConfirm',sponsor:'sponsorDone',donation:'donationDone',goods:'goodsDone',request:'requestDone',contact:'contactDone'};
+const doneLabels={booking:'bookingDone',adoption:'adoptionConfirm',sponsor:'sponsorDone',donation:'donationDone',goods:'goodsDone',request:'requestDone',contact:'contactDone',complaint:'complaintDone',compliment:'complimentDone'};
 async function submitForm(event){
   const f=event.target;
   const kind=f.dataset.form;
@@ -518,7 +546,7 @@ async function submitForm(event){
       if(kind==='booking') await updateQuote();
       if(kind==='donation'){campaignId='';await render();}
     }
-    if(kind==='contact'||kind==='sponsor') f.reset();
+    if(['contact','sponsor','complaint','compliment'].includes(kind)) f.reset();
     confirmation(doneLabels[kind]||'done',result);
   }catch(error){
     formProblem(f,error.message);
