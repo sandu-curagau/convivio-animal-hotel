@@ -310,7 +310,15 @@
     "browserPrivacyBody": "GitHub Pages 데모는 현재 브라우저에 요청, 계정 및 모의 기록을 저장합니다. 가상의 정보를 사용해 주세요. 내 계정에서 계정을 수정하거나 삭제할 수 있으며, 브라우저 설정에서 사이트 데이터를 지울 수 있습니다.",
     "browserCookiesBody": "세션은 현재 탭에 유지되며 언어와 모의 기록은 브라우저에 저장됩니다. 이 앱은 광고 쿠키나 방문자 분석을 사용하지 않습니다.",
     "browserStorageError": "데모가 브라우저 저장소에 접근할 수 없습니다.",
-    "browserNetwork": "데모 리소스를 불러올 수 없습니다."
+    "browserNetwork": "데모 리소스를 불러올 수 없습니다.",
+    "roomAvailability": "객실 예약 가능 여부",
+    "roomAvailabilityHint": "숙박 날짜와 투숙 인원을 선택하면 전체 숙박 기간에 이용 가능한 객실이 표시됩니다.",
+    "roomAvailable": "예약 가능",
+    "roomUnavailable": "예약 불가",
+    "roomStock": "전체 {total}개 중 {count}개 객실을 숙박 기간 내내 이용할 수 있습니다.",
+    "roomGroupMismatch": "이 객실 유형은 선택하신 인원 또는 반려동물을 수용할 수 없습니다.",
+    "bookThisRoom": "이 객실 예약",
+    "oneRoomPet": "반려동물"
   },
   "copy": {
     "Quarto Oliveira": "올리베이라 객실",

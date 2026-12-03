@@ -75,13 +75,14 @@ export function createHotelApi(db,{uuid,hash,match,digest,randomHex},attempts=ne
     return token;
   }
   function publicCatalog() {
-    const available=catalog('rooms').filter(room=>room.active);
+    const rooms=catalog('rooms').map(({id,type,rate,active})=>({id,type,rate,active}));
+    const available=rooms.filter(room=>room.active);
     const roomRates=Object.fromEntries(seed.roomTypes.map(type=>{
       const rates=available.filter(room=>room.type===type.id).map(room=>room.rate);
       return [type.id,rates.length?Math.min(...rates):null];
     }));
     const items=Object.fromEntries(catalogKinds.filter(kind=>kind!=='rooms').map(kind=>[kind,kind==='campaigns'?campaignProgress():catalog(kind)]));
-    return {...items,capacity:available.length,roomCount:catalog('rooms').length,roomRates,impact:impact()};
+    return {...items,rooms,capacity:available.length,roomCount:rooms.length,roomRates,impact:impact()};
   }
 
   function publicUser(user) {
@@ -95,11 +96,19 @@ export function createHotelApi(db,{uuid,hash,match,digest,randomHex},attempts=ne
     assert(name.length>=2 && mail(email) && b.consent===true && (!withMessage || message.length>=10));
     return {name,email,message};
   }
-  function activeRooms(type, checkin, checkout, guests, animals) {
-    const types = Object.fromEntries(seed.roomTypes.map(value=>[value.id,value]));
+  function roomFits(type, guests, animals) {
+    return type.capacity>=guests && type.pets>=animals;
+  }
+  function openRooms(rooms, checkin, checkout) {
     const taken = new Set(db.prepare(`SELECT json_extract(body,'$.room') AS room FROM records WHERE kind='booking' AND status='confirmed'
       AND json_extract(body,'$.checkin') < ? AND json_extract(body,'$.checkout') > ?`).all(checkout,checkin).map(r=>r.room));
-    return catalog('rooms').filter(room=>room.active && !(room.blockedFrom && checkin<room.blockedUntil && checkout>room.blockedFrom) && (!type || room.type===type) && types[room.type].capacity>=guests && types[room.type].pets>=animals && !taken.has(room.id));
+    return rooms.filter(room=>room.active && !taken.has(room.id) &&
+      !(room.blockedFrom && checkin<room.blockedUntil && checkout>room.blockedFrom));
+  }
+  function activeRooms(type, checkin, checkout, guests, animals) {
+    const roomType=seed.roomTypes.find(room=>room.id===type);
+    if(!roomType || !roomFits(roomType,guests,animals)) return [];
+    return openRooms(catalog('rooms').filter(room=>room.type===type),checkin,checkout);
   }
   function quote(b) {
     const {checkin,checkout,type}=b;
@@ -112,11 +121,20 @@ export function createHotelApi(db,{uuid,hash,match,digest,randomHex},attempts=ne
     const offered = catalog('services').filter(x=>x.extra);
     assert(extraIds.every(value=>offered.some(service=>service.id===value)));
     const extras=offered.filter(x=>extraIds.includes(x.id));
-    const options=activeRooms(type,checkin,checkout,adults+children,pets).map(room=> {
-      const addon=extras.reduce((total,x)=>total+x.price*(x.id==='breakfast' ? (adults+children)*nights : 1),0);
-      return {room:room.id,type:room.type,rate:room.rate,extraTotal:money(addon),amount:money(room.rate*nights+addon)};
-    }).sort((a,b)=>a.amount-b.amount);
-    return {checkin,checkout,adults,children,pets,nights,extras:extraIds,options};
+    const inventory=catalog('rooms');
+    const vacant=openRooms(inventory,checkin,checkout);
+    const addon=extras.reduce((total,x)=>total+x.price*(x.id==='breakfast' ? (adults+children)*nights : 1),0);
+    const availability=seed.roomTypes.map(roomType=>{
+      const fits=roomFits(roomType,adults+children,pets);
+      const total=inventory.filter(room=>room.type===roomType.id).length;
+      const count=fits?vacant.filter(room=>room.type===roomType.id).length:0;
+      return {type:roomType.id,total,count,fits};
+    });
+    const compatible=new Set(availability.filter(room=>room.fits).map(room=>room.type));
+    const options=vacant.filter(room=>(!type || room.type===type) && compatible.has(room.type))
+      .map(room=>({room:room.id,type:room.type,rate:room.rate,extraTotal:money(addon),amount:money(room.rate*nights+addon)}))
+      .sort((a,b)=>a.amount-b.amount);
+    return {checkin,checkout,adults,children,pets,nights,extras:extraIds,options,availability};
   }
   const sum = rows => money(rows.reduce((total,row)=>total+(row.amount||0),0));
   function campaignProgress() {
@@ -291,12 +309,12 @@ export function createHotelApi(db,{uuid,hash,match,digest,randomHex},attempts=ne
       const contact=note(b,user);
       db.exec('BEGIN IMMEDIATE');
       try {
-        const {options,...details}=quote(b);
-        const selection=options.find(x=>x.type===b.type);
+        const {checkin,checkout,adults,children,pets,nights,extras,options}=quote(b);
+        const selection=options.find(x=>Object.hasOwn(b,'room')?x.room===b.room:x.type===b.type);
         assert(selection,'noRooms',409);
-        const result=record('booking',owner,'confirmed',{...contact,...details,...selection});
+        const result=record('booking',owner,'confirmed',{...contact,checkin,checkout,adults,children,pets,nights,extras,...selection});
         db.exec('COMMIT');
-        return {id:result.id,amount:result.amount};
+        return {id:result.id,amount:result.amount,room:selection.room};
       } catch (error) { db.exec('ROLLBACK'); throw error; }
     }
     if (p==='adoption' || p==='sponsor') {

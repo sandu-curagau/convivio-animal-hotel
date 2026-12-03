@@ -310,7 +310,15 @@
     "browserPrivacyBody": "La demo su GitHub Pages salva richieste, account e simulazioni nel browser in uso. Usa dati fittizi. Puoi modificare o eliminare il tuo account nell’area clienti oppure cancellare i dati del sito nelle impostazioni del browser.",
     "browserCookiesBody": "La sessione resta nella scheda e il browser memorizza la lingua e le simulazioni. L’applicazione non usa cookie pubblicitari o strumenti di analisi delle visite.",
     "browserStorageError": "La demo non riesce ad accedere alla memoria del browser.",
-    "browserNetwork": "Impossibile caricare le risorse della demo."
+    "browserNetwork": "Impossibile caricare le risorse della demo.",
+    "roomAvailability": "Disponibilità delle camere",
+    "roomAvailabilityHint": "Scegli le date e indica chi soggiornerà per vedere le camere libere per l’intero soggiorno.",
+    "roomAvailable": "Disponibile per la prenotazione",
+    "roomUnavailable": "Non disponibile per la prenotazione",
+    "roomStock": "{count} camere su {total} libere per tutto il soggiorno",
+    "roomGroupMismatch": "Questa tipologia di camera non può ospitare il gruppo selezionato.",
+    "bookThisRoom": "Prenota questa camera",
+    "oneRoomPet": "animale"
   },
   "copy": {
     "Quarto Oliveira": "Sala Oliveira",

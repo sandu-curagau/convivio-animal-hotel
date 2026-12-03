@@ -14,7 +14,7 @@ let lang=readPreference()||'pt-PT';
 if (!languages[lang]) lang='pt-PT';
 let dict={ui:pt,copy:{}}, data=null, user=null, accountData=null, adminData=null;
 const main=$('#main'), dialog=$('#dialog'), toast=$('#toast');
-const draft={checkin:'',checkout:'',adults:2,children:0,pets:0,type:'',extras:[]};
+const draft={checkin:'',checkout:'',adults:2,children:0,pets:0,extras:[]};
 let quoteResult=null, roomSelection='', quoteVersion=0, quoteTimer, filters={}, accountTab='reservations', adminTab='', sponsorPet='', campaignId='', authMode='login', current='', epoch=0, toastTimer;
 const browserCopy=browserDemo?{demo:'browserDemoLabel',demoNotice:'browserDemoNotice',privacyBody:'browserPrivacyBody',cookiesBody:'browserCookiesBody',network:'browserNetwork'}:{};
 const t=key=>{
@@ -29,6 +29,7 @@ const formatDate=value=>value?new Intl.DateTimeFormat(lang,{dateStyle:'medium',t
 const today=()=>new Date().toLocaleDateString('sv-SE',{timeZone:'Europe/Lisbon'});
 const animalAge=value=>esc(new Intl.NumberFormat(lang,{style:'unit',unit:'year',unitDisplay:'long'}).format(value));
 const shortId=value=>esc(value?.slice(0,8).toUpperCase());
+const roomLabel=id=>t('room')+' '+id;
 const item=(kind,id)=>data?.[kind]?.find(x=>x.id===id);
 const icon=name=>'<svg class="icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">'+(icons[name]||'')+'</svg>';
 const img=(name,alt='',classes='')=>'<img class="'+classes+'" src="./assets/'+encodeURIComponent(name)+'.jpg" alt="'+esc(alt)+'" '+(name==='hero'?'fetchpriority="high"':'loading="lazy" decoding="async"')+'>';
@@ -92,9 +93,36 @@ function roomPreview(room){
   if(!room) return '';
   return '<div class="room-preview">'+roomPhoto(room)+'<p class="room-photo-note">'+tr('roomPhotoNote')+'</p></div>';
 }
-function roomCard(room){
-  const advertised=data.roomRates[room.id];
-  return '<article class="card">'+roomPhoto(room)+'<div class="card-body"><div class="card-top"><h3>'+copy(room.name)+'</h3>'+(advertised?'<span class="price">'+money(advertised)+'</span>':'')+'</div><p>'+copy(room.description)+'</p><div class="tags"><span class="tag">'+room.area+' m²</span><span class="tag">'+room.capacity+' '+tr('guests')+'</span><span class="tag">'+room.pets+' '+tr('petsShort')+'</span></div><p class="small">'+copy(room.amenities)+'</p>'+button('chooseRoom','choose-room','outline',room.id)+'</div></article>';
+function roomCard(unit){
+  const offer=quoteResult?.options.find(option=>option.room===unit.id);
+  const unavailable=!offer && (!unit.active || Boolean(quoteResult));
+  const price=offer?.rate??(!unavailable?unit.rate:null);
+  const state=offer?tag('roomAvailable','stock-available'):unavailable?tag('roomUnavailable','stock-unavailable'):'';
+  const cta=offer?'bookThisRoom':'chooseRoom';
+  return '<article class="card room-card" data-room-id="'+esc(unit.id)+'"><div class="card-body"><h4>'+esc(roomLabel(unit.id))+'</h4>'+state+
+    (price!==null?'<p class="room-unit-rate"><strong>'+money(price)+'</strong> <small>'+tr('perNight')+'</small></p>':'')+
+    (!unavailable?'<div class="actions"><button type="button" class="btn '+(offer?'gold':'outline')+'" data-action="choose-room" data-value="'+esc(unit.id)+'">'+
+      tr(cta)+'<span class="sr-only"> · '+esc(roomLabel(unit.id))+'</span></button></div>':'')+'</div></article>';
+}
+function roomCards(){
+  return roomTypes.map(room=>{
+    const availability=quoteResult?.availability.find(type=>type.type===room.id);
+    const stock=availability?'<p class="room-stock">'+(availability.fits?
+      esc(t('roomStock').replace('{count}',availability.count).replace('{total}',availability.total)):tr('roomGroupMismatch'))+'</p>':'';
+    const units=data.rooms.filter(unit=>unit.type===room.id);
+    return '<section class="room-group" aria-labelledby="room-group-'+room.id+'"><div class="room-group-heading"><div>'+
+      '<h3 id="room-group-'+room.id+'">'+copy(room.name)+'</h3><p>'+copy(room.description)+'</p>'+
+      '<div class="tags"><span class="tag">'+room.area+' m²</span><span class="tag">'+room.capacity+' '+esc(t('guests').toLocaleLowerCase(lang))+'</span><span class="tag">'+room.pets+' '+esc(t(room.pets===1?'oneRoomPet':'petsShort').toLocaleLowerCase(lang))+'</span></div>'+
+      '<p class="small">'+copy(room.amenities)+'</p>'+stock+'</div><div class="room-group-photo">'+roomPhoto(room)+'</div></div>'+
+      '<div class="room-units">'+units.map(roomCard).join('')+'</div></section>';
+  }).join('');
+}
+function availabilityStatus(error){
+  if(error) return notice(error,'error');
+  if(!quoteResult) return '<p>'+tr('roomAvailabilityHint')+'</p>';
+  const {checkin,checkout,options}=quoteResult;
+  return '<p class="room-stay-dates"><strong>'+formatDate(checkin)+' – '+formatDate(checkout)+'</strong></p>'+
+    (!options.length?notice('noRooms','warning'):'');
 }
 function animalCard(animal){
   return '<article class="card animal">'+img(animal.image,animal.name)+'<div class="card-body"><div class="card-top"><h3>'+esc(animal.name)+'</h3></div><div class="tags">'+tag(animal.status,animal.status==='available'?'':'warm')+'</div><p class="small">'+tr(animal.species)+' · '+animalAge(animal.age)+' · '+tr(animal.size)+'</p><a class="link-btn" href="'+href('adoption',animal.id)+'">'+tr('viewPet')+'<span class="sr-only"> '+esc(animal.name)+'</span></a></div></article>';
@@ -135,27 +163,21 @@ function activityPage(kind){
 function booking(){
   const extras=data.services.filter(x=>x.extra);
   return pageHead('rooms','roomIntro','room-montado')+
-    section(sectionHead('retreat','roomDetail','roomPhotoNote')+'<div class="cards">'+roomTypes.map(roomCard).join('')+'</div>','surface section-tight')+
-    section('<div class="dual" id="booking"><div class="panel"><h2>'+tr('book')+'</h2>'+
-    '<form data-form="quote"><div class="form-grid three">'+dayLabel('checkin','checkin',draft.checkin)+dayLabel('checkout','checkout',draft.checkout)+
-    label('roomType',select('type',[['',t('any')],...roomTypes.map(x=>[x.id,dict.copy[x.name]||x.name])],draft.type))+
+    section('<div class="panel booking-search" id="booking"><h2>'+tr('roomAvailability')+'</h2>'+
+    '<form data-form="quote"><div class="form-grid booking-fields">'+dayLabel('checkin','checkin',draft.checkin)+dayLabel('checkout','checkout',draft.checkout)+
     label('adults',input('adults',draft.adults,'type="number" min="1" max="4" required'))+label('children',input('children',draft.children,'type="number" min="0" max="3" required'))+label('pets',input('pets',draft.pets,'type="number" min="0" max="2" required'))+
-    '<fieldset class="full extra-list"><legend>'+tr('extras')+'</legend>'+extras.map(extra=>'<label class="check"><input type="checkbox" name="extras" value="'+esc(extra.id)+'" '+(draft.extras.includes(extra.id)?'checked':'')+'><span>'+copy(extra.name)+' · '+money(extra.price)+' <span class="small">('+tr(extra.id==='breakfast'?'breakfastUnit':'oneService')+')</span></span></label>').join('')+'</fieldset></div><div class="actions">'+submit('availableSearch','gold')+'</div></form></div>'+
-    '<div class="panel sand" id="quote-result" aria-live="polite">'+quoteMarkup()+'</div></div>','section-tight');
+    '</div><div class="actions">'+submit('availableSearch','gold')+'</div>'+
+    '<details class="booking-extras"'+(draft.extras.length?' open':'')+'><summary>'+tr('extras')+icon('down')+'</summary><fieldset class="extra-list"><legend class="sr-only">'+tr('extras')+'</legend>'+
+    extras.map(extra=>'<label class="check"><input type="checkbox" name="extras" value="'+esc(extra.id)+'" '+(draft.extras.includes(extra.id)?'checked':'')+'><span>'+copy(extra.name)+' · '+money(extra.price)+' <span class="small">('+tr(extra.id==='breakfast'?'breakfastUnit':'oneService')+')</span></span></label>').join('')+'</fieldset></details></form></div>','section-tight')+
+    section(sectionHead('retreat','roomDetail','roomPhotoNote')+'<p class="room-inventory-total">'+data.roomCount+' '+esc(t('roomCount').toLocaleLowerCase(lang))+'</p>'+
+    '<div id="stay-status" role="status">'+availabilityStatus()+'</div><div class="room-groups" id="room-cards">'+roomCards()+'</div>'+
+    '<div class="panel sand booking-quote" id="quote-result" hidden></div>','surface section-tight');
 }
-function quoteMarkup(error){
-  if(error) return '<h3>'+tr('summary')+'</h3>'+notice(error,'error');
-  if(!quoteResult) return '<h3>'+tr('summary')+'</h3><p>'+tr('roomHint')+'</p>'+roomPreview(roomTypes.find(room=>room.id===draft.type));
+function quoteMarkup(selected){
   const result=quoteResult;
-  if(!result.options.length) return '<h3>'+tr('summary')+'</h3>'+notice('noRooms','warning');
-  const rooms=[...new Map(result.options.map(x=>[x.type,result.options.find(r=>r.type===x.type)])).values()];
-  const selected=rooms.find(x=>x.type===roomSelection)||rooms[0];
-  const typeNames=rooms.map(x=>[x.type,(dict.copy[roomTypes.find(y=>y.id===x.type).name]||roomTypes.find(y=>y.id===x.type).name)+' · '+money(x.amount)]);
-  roomSelection=selected.type;
-  return '<h3>'+tr('summary')+'</h3><p><strong>'+result.options.length+'</strong> '+tr('availableRooms').toLowerCase()+'</p>'+
-    label('roomType',select('chosenRoom',typeNames,roomSelection,'id="chosen-room"'))+
-    roomPreview(roomTypes.find(room=>room.id===roomSelection))+
-    '<dl class="keyvals"><dt>'+tr('checkin')+'</dt><dd>'+formatDate(result.checkin)+'</dd><dt>'+tr('checkout')+'</dt><dd>'+formatDate(result.checkout)+'</dd><dt>'+tr('nights')+'</dt><dd>'+result.nights+'</dd><dt>'+tr('perNight')+'</dt><dd>'+money(selected.rate)+'</dd><dt>'+tr('extras')+'</dt><dd>'+money(selected.extraTotal)+'</dd><dt>'+tr('total')+'</dt><dd><strong>'+money(selected.amount,true)+'</strong></dd></dl>'+button('bookConfirm','confirm-book','gold');
+  const room=roomTypes.find(type=>type.id===selected.type);
+  return '<h3 id="stay-summary" tabindex="-1">'+tr('summary')+' · '+esc(roomLabel(selected.room))+'</h3><p>'+copy(room.name)+'</p><div class="dual equal stay-summary">'+
+    roomPreview(room)+'<div><dl class="keyvals"><dt>'+tr('checkin')+'</dt><dd>'+formatDate(result.checkin)+'</dd><dt>'+tr('checkout')+'</dt><dd>'+formatDate(result.checkout)+'</dd><dt>'+tr('nights')+'</dt><dd>'+result.nights+'</dd><dt>'+tr('perNight')+'</dt><dd>'+money(selected.rate)+'</dd><dt>'+tr('extras')+'</dt><dd>'+money(selected.extraTotal)+'</dd><dt>'+tr('total')+'</dt><dd><strong>'+money(selected.amount,true)+'</strong></dd></dl>'+button('bookConfirm','confirm-book','gold')+'</div></div>';
 }
 function adoption(){
   const opts=(key,keys)=>label(key,select(key,[['',t('any')],...options(keys)],filters[key]||''));
@@ -240,7 +262,8 @@ const titleForRecord=row=>{
   if(row.pet) return item('pets',row.pet)?.name||row.pet;
   if(row.type) {
     const name=roomTypes.find(x=>x.id===row.type)?.name;
-    return dict.copy[name]||name||row.type;
+    const title=dict.copy[name]||name||row.type;
+    return row.room?title+' · '+roomLabel(row.room):title;
   }
   if(row.item) {
     const name=item(row.category,row.item)?.name;
@@ -347,7 +370,8 @@ function openDialog(title,body,plain=false){
   dialog.showModal();
 }
 function confirmation(key,result,style='success'){
-  openDialog(key,(result?.id?'<p>'+tr('reference')+' <strong>'+shortId(result.id)+'</strong>'+(result.amount?' · '+money(result.amount,true):'')+'</p>':'')+
+  openDialog(key,(result?.room?'<p><strong>'+esc(roomLabel(result.room))+'</strong></p>':'')+
+    (result?.id?'<p>'+tr('reference')+' <strong>'+shortId(result.id)+'</strong>'+(result.amount?' · '+money(result.amount,true):'')+'</p>':'')+
     '<div class="actions">'+button('close','close',style==='success'?'':'outline')+(user?action('account','account','outline'):'')+'</div>');
 }
 async function render(focus=false){
@@ -398,34 +422,47 @@ function draftFrom(f){
   Object.assign(draft,{...values,extras});
   delete draft.consent;
   quoteResult=null;
+  quoteVersion++;
+}
+function updateSummary(){
+  const target=$('#quote-result');
+  const selected=quoteResult?.options.find(room=>room.room===roomSelection);
+  target.hidden=!selected;
+  target.innerHTML=selected?quoteMarkup(selected):'';
+}
+function updateAvailability(error){
+  $('#room-cards').innerHTML=roomCards();
+  $('#stay-status').innerHTML=availabilityStatus(error);
+  updateSummary();
 }
 async function updateQuote(){
-  const target=$('#quote-result'), version=++quoteVersion;
+  const target=$('#room-cards'), version=++quoteVersion;
   if(!target) return;
   if(!draft.checkin || !draft.checkout || draft.checkout<=draft.checkin) {
     quoteResult=null;
-    target.innerHTML=quoteMarkup(draft.checkin&&draft.checkout?'dateRange':undefined);
+    updateAvailability(draft.checkin&&draft.checkout?'dateRange':undefined);
     return;
   }
   try{
     const result=await api('quote',draft);
     if(version!==quoteVersion||!target.isConnected) return;
     quoteResult=result;
-    target.innerHTML=quoteMarkup();
+    updateAvailability();
   } catch(error) {
     if(version===quoteVersion&&target.isConnected) {
-      quoteResult=null;target.innerHTML=quoteMarkup(pt[error.message]?error.message:'invalid');
+      quoteResult=null;
+      updateAvailability(pt[error.message]?error.message:'invalid');
     }
   }
 }
 function bookingDialog(){
-  const picked=quoteResult?.options.find(x=>x.type===roomSelection);
+  const picked=quoteResult?.options.find(x=>x.room===roomSelection);
   if(!picked) return;
   const room=roomTypes.find(x=>x.id===picked.type);
   const name=dict.copy[room.name]||room.name;
   openDialog('bookConfirm',img(room.image,name,'room-confirmation-photo')+'<p class="room-photo-note">'+tr('roomPhotoNote')+'</p>'+
-    '<p><strong>'+esc(name)+'</strong> · '+formatDate(quoteResult.checkin)+' / '+formatDate(quoteResult.checkout)+' · '+money(picked.amount,true)+'</p>'+
-    notice('demoNotice')+form('booking','<div class="form-grid">'+contactFields()+consent()+'</div>','bookConfirm','gold'));
+    '<p><strong>'+esc(roomLabel(picked.room))+'</strong> · '+esc(name)+'<br>'+formatDate(quoteResult.checkin)+' / '+formatDate(quoteResult.checkout)+' · '+money(picked.amount,true)+'</p>'+
+    notice('demoNotice')+form('booking',hidden('room',picked.room)+hidden('type',picked.type)+'<div class="form-grid">'+contactFields()+consent()+'</div>','bookConfirm','gold'));
 }
 function sponsorDialog(id,move){
   const choices=data.pets.filter(x=>x.status!=='adopted').map(x=>[x.id,x.name]);
@@ -440,17 +477,24 @@ async function submitForm(event){
   event.preventDefault();
   const b=fields(f);
   if(kind==='quick'){
-    Object.assign(draft,{checkin:b.checkin,checkout:b.checkout,adults:b.adults,pets:b.pets,children:0,type:'',extras:[]});
+    Object.assign(draft,{checkin:b.checkin,checkout:b.checkout,adults:b.adults,pets:b.pets,children:0,extras:[]});
+    roomSelection='';
     quoteResult=null;
     location.hash=href('rooms','reservar');
     return;
   }
-  if(kind==='quote'){draftFrom(f);await updateQuote();return;}
+  if(kind==='quote'){
+    clearTimeout(quoteTimer);
+    draftFrom(f);
+    updateAvailability();
+    await updateQuote();
+    return;
+  }
   const trigger=f.querySelector('button[type=submit]');
   if(trigger?.disabled) return;
   if(trigger) trigger.disabled=true;
   try {
-    if(kind==='booking') Object.assign(b,draft,{type:roomSelection});
+    if(kind==='booking') Object.assign(b,draft);
     if(['donation','sponsor'].includes(kind)) b.amount=b.amountChoice==='custom'?b.amount:b.amountChoice;
     if(kind==='donation') b.anonymous=new FormData(f).has('anonymous');
     if(kind==='profile') b.updates=new FormData(f).has('updates');
@@ -476,7 +520,10 @@ async function submitForm(event){
     }
     if(kind==='contact'||kind==='sponsor') f.reset();
     confirmation(doneLabels[kind]||'done',result);
-  }catch(error){formProblem(f,error.message);}
+  }catch(error){
+    formProblem(f,error.message);
+    if(kind==='booking' && error.message==='noRooms') await updateQuote();
+  }
   finally{if(trigger?.isConnected) trigger.disabled=false;}
 }
 async function clickAction(event){
@@ -502,8 +549,14 @@ async function clickAction(event){
     return;
   }
   if(cmd==='choose-room'){
-    draft.type=value;quoteResult=null;main.innerHTML=booking();await updateQuote();
-    focusBooking();return;
+    roomSelection=value;
+    if(quoteResult?.options.some(room=>room.room===value)){
+      updateSummary();
+      const summary=$('#stay-summary');
+      summary.focus({preventScroll:true});
+      summary.scrollIntoView();
+    } else focusBooking();
+    return;
   }
   if(cmd==='apply'){
     const pet=item('pets',value);
@@ -565,7 +618,6 @@ async function handleChange(event){
     try{await setLanguage(el.value);await render();$('#locale')?.focus();}catch(error){el.value=lang;message(t(error.message));}
     return;
   }
-  if(el.id==='chosen-room'){roomSelection=el.value;const result=$('#quote-result');result.innerHTML=quoteMarkup();$('#chosen-room')?.focus();return;}
   if(f?.id==='filters'){
     filters=Object.fromEntries(new FormData(f).entries());
     $('#animal-results').innerHTML=filterAnimals();
@@ -573,6 +625,7 @@ async function handleChange(event){
   if(f?.dataset.form==='quote'){
     draftFrom(f);
     if(el.name==='checkin') f.elements.checkout.min=draft.checkin||today();
+    updateAvailability();
     clearTimeout(quoteTimer);quoteTimer=setTimeout(updateQuote,160);
   }
   if(!f) return;

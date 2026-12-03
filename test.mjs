@@ -31,6 +31,7 @@ test('O catálogo contém os dados de demonstração e os oito idiomas', async (
   const result = await api('catalog');
   assert.equal(result.status,200);
   assert.equal(result.data.roomCount,15);
+  assert.deepEqual(result.data.rooms.map(room=>room.id),Array.from({length:15},(_,index)=>String(101+index)));
   assert.equal(result.data.pets.length,12);
   assert.equal(result.data.campaigns.length,3);
   for (const locale of ['en','es','fr','it','pl','zh-CN','ko']) {
@@ -48,7 +49,9 @@ test('As reservas simultâneas respeitam a capacidade e o preço é calculado no
   const results=await Promise.all(Array.from({length:6},()=>api('booking',{...stay,...guest,amount:1})));
   assert.equal(results.filter(x=>x.status===409).length,1);
   assert.equal(results.filter(x=>x.status===200 && x.data.amount===218).length,5);
-  assert.equal((await api('quote',stay)).data.options.length,0);
+  const full=(await api('quote',stay)).data;
+  assert.equal(full.options.length,0);
+  assert.deepEqual(full.availability.map(room=>[room.type,room.count]),[['olive',0],['montado',5],['reguengos',5]]);
 });
 
 test('A gestão aplica permissões por conta e associação',async()=>{
@@ -58,4 +61,51 @@ test('A gestão aplica permissões por conta e associação',async()=>{
   assert.equal(view.status,200);
   assert.ok(view.data.groups.pets.every(pet=>pet.partner==='pat'));
   assert.equal((await api('admin',{kind:'rooms',key:'101',rate:88,active:true},association.cookie)).status,403);
+});
+
+test('A disponibilidade considera o grupo e usa o mesmo quarto durante toda a estadia',async()=>{
+  const admin=await api('login',{email:'gestao@convivio.example',password:'Demo2027!'});
+  const checkin=dateIn(80), middle=dateIn(81), checkout=dateIn(82);
+  const stay={checkin,checkout,adults:2,children:0,pets:1};
+  const montado=['106','107','108','109','110'];
+  for(const [index,key] of montado.entries()){
+    const response=await api('admin',{
+      kind:'rooms',key,active:true,rate:105,
+      blockedFrom:index<2?checkin:middle,
+      blockedUntil:index<2?middle:checkout
+    },admin.cookie);
+    assert.equal(response.status,200);
+  }
+  const wholeStay=await api('quote',stay);
+  assert.deepEqual(wholeStay.data.availability.find(room=>room.type==='montado'),{
+    type:'montado',total:5,count:0,fits:true
+  });
+  assert.equal(wholeStay.data.options.filter(room=>room.type==='montado').length,0);
+  const firstNight=await api('quote',{...stay,checkout:middle});
+  const secondNight=await api('quote',{...stay,checkin:middle});
+  assert.equal(firstNight.data.availability.find(room=>room.type==='montado').count,3);
+  assert.equal(secondNight.data.availability.find(room=>room.type==='montado').count,2);
+  const afterBlock=await api('quote',{...stay,checkin:checkout,checkout:dateIn(83),adults:4});
+  assert.deepEqual(afterBlock.data.availability.map(room=>[room.type,room.count,room.fits]),[
+    ['olive',0,false],['montado',0,false],['reguengos',5,true]
+  ]);
+});
+
+test('Uma reserva mantém o número selecionado e não é transferida para outro quarto',async()=>{
+  const customer=await api('login',{email:'visitante@convivio.example',password:'Demo2027!'});
+  const stay={checkin:dateIn(95),checkout:dateIn(97),adults:2,children:0,pets:0,type:'montado'};
+  const guest={name:'Teste de reserva por número',email:'teste@convivio.example',consent:true};
+  const requested={...stay,...guest,room:'109'};
+  const before=await api('quote',stay);
+  assert.ok(before.data.options.some(option=>option.room==='106'));
+  const reserved=await api('booking',requested,customer.cookie);
+  assert.equal(reserved.status,200);
+  assert.equal(reserved.data.room,'109');
+  const account=await api('account',undefined,customer.cookie);
+  assert.equal(account.data.records.find(record=>record.id===reserved.data.id).room,'109');
+  assert.equal((await api('booking',requested,customer.cookie)).status,409);
+  assert.equal((await api('booking',{...requested,room:'111'},customer.cookie)).status,409);
+  const after=await api('quote',stay);
+  assert.equal(after.data.options.some(option=>option.room==='109'),false);
+  assert.ok(after.data.options.some(option=>option.room==='106'));
 });

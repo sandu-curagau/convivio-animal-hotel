@@ -310,7 +310,15 @@
     "browserPrivacyBody": "The GitHub Pages demo keeps requests, accounts and simulations in the browser you are using. Use fictional details. You can edit or delete your account in My account, or clear this site's data in your browser settings.",
     "browserCookiesBody": "This demo keeps the session in the tab and uses browser storage for language and simulated records. The application uses no advertising cookies or visitor analytics.",
     "browserStorageError": "The demo could not access browser storage.",
-    "browserNetwork": "The demo resources could not be loaded."
+    "browserNetwork": "The demo resources could not be loaded.",
+    "roomAvailability": "Room availability",
+    "roomAvailabilityHint": "Choose your dates and who is staying to see which rooms are free for your entire stay.",
+    "roomAvailable": "Available to book",
+    "roomUnavailable": "Unavailable to book",
+    "roomStock": "{count} of {total} rooms free for the entire stay",
+    "roomGroupMismatch": "This room type cannot accommodate your group.",
+    "bookThisRoom": "Book this room",
+    "oneRoomPet": "pet"
   },
   "copy": {
     "Quarto Oliveira": "Oliveira Room",
