@@ -165,7 +165,7 @@ function booking(){
   return pageHead('rooms','roomIntro','room-montado')+
     section('<div class="panel booking-search" id="booking"><h2>'+tr('roomAvailability')+'</h2>'+
     '<form data-form="quote"><div class="form-grid booking-fields">'+dayLabel('checkin','checkin',draft.checkin)+dayLabel('checkout','checkout',draft.checkout)+
-    label('adults',input('adults',draft.adults,'type="number" min="1" max="4" required'))+label('children',input('children',draft.children,'type="number" min="0" max="3" required'))+label('pets',input('pets',draft.pets,'type="number" min="0" max="2" required'))+
+    label('adults',input('adults',draft.adults,'type="number" min="1" max="4" required'))+label('children',input('children',draft.children,'type="number" min="0" max="3" required'))+label('petsShort',input('pets',draft.pets,'type="number" min="0" max="2" required'))+
     '</div><div class="actions">'+submit('availableSearch','gold')+'</div>'+
     '<details class="booking-extras"'+(draft.extras.length?' open':'')+'><summary>'+tr('extras')+icon('down')+'</summary><fieldset class="extra-list"><legend class="sr-only">'+tr('extras')+'</legend>'+
     extras.map(extra=>'<label class="check"><input type="checkbox" name="extras" value="'+esc(extra.id)+'" '+(draft.extras.includes(extra.id)?'checked':'')+'><span>'+copy(extra.name)+' · '+money(extra.price)+' <span class="small">('+tr(extra.id==='breakfast'?'breakfastUnit':'oneService')+')</span></span></label>').join('')+'</fieldset></details></form></div>','section-tight')+

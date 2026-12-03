@@ -231,6 +231,7 @@ dialog::backdrop{background:#19261dbb}
 .room-confirmation-photo{height:clamp(130px,25vh,220px);object-fit:cover;object-position:center 55%;border-radius:var(--radius-small)}
 @media(max-width:480px){.room-photo-label{inset-inline-start:.35rem;max-width:calc(100% - .7rem);font-size:.72rem;padding:.27rem .4rem}.room-gallery-figure img{height:min(47vh,21rem)}}
 .booking-search .booking-fields{grid-template-columns:repeat(2,minmax(9rem,1.3fr)) repeat(3,minmax(0,1fr))}
+.booking-search .booking-fields>label{grid-template-rows:1fr auto}
 .booking-search form{max-width:62rem}
 .booking-extras{margin-top:var(--space-3)}
 .booking-extras summary{display:inline-flex;align-items:center;gap:var(--space-2);min-height:34px;color:var(--forest);font-weight:700}
